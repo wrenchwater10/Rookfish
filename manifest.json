@@ -15,7 +15,8 @@
       ],
       "matches": [
         "https://www.chess.com/*",
-        "https://chess.com/*"
+        "https://chess.com/*",
+        "https://lichess.org/*"
       ]
     }
   ],
@@ -29,13 +30,14 @@
       "id": "chesscheatextension@gmail.com"
     }
   },
-  "description": "Analyzes chess.com boards with Stockfish 19 and shows the best move in a floating panel.",
+  "description": "Analyzes chess.com and lichess.org boards with Stockfish 19 and shows the best move in a floating panel.",
   "content_scripts": [
     {
       "js": ["scripts/main.js"],
       "matches": [
         "https://www.chess.com/*",
-        "https://chess.com/*"
+        "https://chess.com/*",
+        "https://lichess.org/*"
       ]
     }
   ]

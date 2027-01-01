@@ -4,7 +4,7 @@
 
 # Rookfish
 
-A Chrome extension that reads the board on Chess.com, runs Stockfish 19 in the page, and shows the best move in a floating panel.
+A Chrome extension that reads the board on Chess.com and Lichess.org, runs Stockfish 19 in the page, and shows the best move in a floating panel.
 
 The project is a learning exercise in board reading, WASM engines, and browser UI. It is meant for study and testing. Do not use it in rated or competitive games.
 
@@ -34,13 +34,13 @@ The project is a learning exercise in board reading, WASM engines, and browser U
    - Edge: `edge://extensions`
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and pick the cloned folder.
-5. Open Chess.com and open a board.
+5. Open Chess.com or Lichess.org and open a board.
 
 ### Firefox
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on** and pick `manifest.json`.
-3. Open Chess.com.
+3. Open Chess.com or Lichess.org.
 
 Firefox removes temporary add-ons when the browser closes. Load it again after a restart.
 
@@ -68,7 +68,7 @@ Stockfish.js is licensed under GPLv3. The engine files keep that license. If you
 
 ## Troubleshooting
 
-- **No panel on Chess.com.** Reload the page and check that the extension is enabled and loaded from the folder, not a single file.
+- **No panel on Chess.com or Lichess.** Reload the page and check that the extension is enabled and loaded from the folder, not a single file.
 - **Wrong or illegal move.** Press Stop, then Start again. The board is re-read and the next suggestion is correct in most cases.
 - **Marks look flipped.** Stop analysis, reload the page, and start again after the board has finished loading.
 - **No move appears.** Wait for the board animation to end. The extension reads the board about every 200 ms.

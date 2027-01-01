@@ -926,10 +926,90 @@ function injectStyles() {
   document.head.appendChild(styleEl);
 }
 
+// ---------- Lichess helpers ----------
+
+const LICHESS_PIECE_TYPES = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' };
+
+function isLichess() {
+  return typeof location !== 'undefined' && /(^|\.)lichess\.org$/i.test(location.hostname || '');
+}
+
+// The board element for the current site.
+function getBoardElement() {
+  if (isLichess()) return document.querySelector('cg-board');
+  return document.querySelector('wc-chess-board');
+}
+
+// Read the Lichess board pieces into a square -> piece map.
+// Returns null while a piece is moving or dragged, so the caller waits.
+function readLichessPieces(board) {
+  const wrap = board.closest ? board.closest('.cg-wrap') : null;
+  const flipped = !!(wrap && wrap.classList.contains('orientation-black'));
+  const rect = board.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const size = rect.width / 8;
+  const map = {};
+  for (const el of board.querySelectorAll('piece')) {
+    if (el.classList.contains('ghost')) continue;
+    if (el.classList.contains('dragging') || el.classList.contains('anim') || el.classList.contains('fading')) return null;
+    const color = el.classList.contains('white') ? 'w' : el.classList.contains('black') ? 'b' : null;
+    let type = null;
+    for (const c of el.classList) {
+      if (LICHESS_PIECE_TYPES[c]) { type = LICHESS_PIECE_TYPES[c]; break; }
+    }
+    if (!color || !type) continue;
+    const style = el.getAttribute('style') || '';
+    let col;
+    let row;
+    const px = /translate\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)/.exec(style);
+    const pct = /translate\(\s*(-?[\d.]+)%\s*,\s*(-?[\d.]+)%\s*\)/.exec(style);
+    if (px) {
+      col = Number(px[1]) / size;
+      row = Number(px[2]) / size;
+    } else if (pct) {
+      col = Number(pct[1]) / 12.5;
+      row = Number(pct[2]) / 12.5;
+    } else {
+      const pr = el.getBoundingClientRect();
+      col = (pr.left - rect.left) / size;
+      row = (pr.top - rect.top) / size;
+    }
+    if (Math.abs(col - Math.round(col)) > 0.12 || Math.abs(row - Math.round(row)) > 0.12) return null;
+    const c = Math.round(col);
+    const r = Math.round(row);
+    if (c < 0 || c > 7 || r < 0 || r > 7) continue;
+    const file = flipped ? 7 - c : c;
+    const rank = flipped ? r + 1 : 8 - r;
+    map[FILES[file] + rank] = color === 'w' ? type.toUpperCase() : type;
+  }
+  if (Object.keys(map).length === 0) return null;
+  return map;
+}
+
+function getLichessFenPart() {
+  const board = document.querySelector('cg-board');
+  if (!board) return '';
+  const map = readLichessPieces(board);
+  if (!map) return '';
+  return boardMapToFen(map);
+}
+
+// Lichess shows the active clock with the class "running".
+function detectLichessSideToMove() {
+  const running = document.querySelector('.rclock.running');
+  if (running && !running.classList.contains('outoftime')) {
+    if (running.classList.contains('rclock-white')) return 'w';
+    if (running.classList.contains('rclock-black')) return 'b';
+  }
+  return null;
+}
+
 // Generate FEN string from board
 function getFenString() {
   let fen_string = "";
   let emptyCount = 0;
+
+  if (isLichess()) return getLichessFenPart();
 
   // Try multiple selector patterns for chess.com
   const board = document.querySelector("wc-chess-board");
@@ -1297,10 +1377,34 @@ function getMoveCountFromMoveList() {
     }
     if (count > 0) return count;
   }
+  if (isLichess()) return countLichessMoves();
+  return null;
+}
+
+// Count the main-line plies on a Lichess page.
+function countLichessMoves() {
+  const selectors = ['.tview2 move', '.round__app app > *', 'l4x kwdb'];
+  for (const sel of selectors) {
+    const nodes = document.querySelectorAll(sel);
+    if (nodes.length === 0) continue;
+    let count = 0;
+    for (const node of nodes) {
+      const text = (node.textContent || '').trim();
+      if (!text || text.length > 8) continue;
+      if (SAN_PATTERN.test(text)) count += 1;
+    }
+    if (count > 0) return count;
+  }
   return null;
 }
 
 function detectSideToMove(chessboard, boardPart, playerColour) {
+  // Lichess: the running clock belongs to the side to move.
+  if (isLichess()) {
+    const lichessSide = detectLichessSideToMove();
+    if (lichessSide) return lichessSide;
+  }
+
   // Method 1: count the moves in the move list. Even = White, odd = Black.
   const count = getMoveCountFromMoveList();
   if (count !== null) {
@@ -1353,6 +1457,9 @@ function isGameOver() {
     '.board-modal-container .game-over',
     '[class*="game-over"]'
   ];
+  if (isLichess()) {
+    selectors.push('.result-wrap', '.follow-up', '.rclock.outoftime');
+  }
   for (const sel of selectors) {
     const nodes = document.querySelectorAll(sel);
     for (const node of nodes) {
@@ -1872,7 +1979,7 @@ function buildMoveArrow(fromLeft, fromTop, toLeft, toTop) {
 function applyHighlights(from, to, boardFlipped = false) {
   clearHighlights();
 
-  const chessboard = document.querySelector("wc-chess-board");
+  const chessboard = getBoardElement();
   if (!chessboard) return;
 
   // Convert coordinates based on board orientation
@@ -1962,9 +2069,9 @@ function updatePvDisplay(uciMoves) {
 
 // Main analysis function
 async function startAnalysis() {
-  const chessboard = document.querySelector("wc-chess-board");
+  const chessboard = getBoardElement();
   if (!chessboard) {
-    return { status: false, error: 'Chess board not found. Open a game or Analysis page on chess.com.' };
+    return { status: false, error: 'Chess board not found. Open a game on chess.com or lichess.org.' };
   }
 
   // Detect player color. detectBoardFlipped checks the flipped class,
@@ -2019,7 +2126,7 @@ async function startAnalysis() {
     updatePromotionPickerUI();
 
     // If the player flips the board, move the marks to the right squares
-    const boardNow = document.querySelector("wc-chess-board") || chessboard;
+    const boardNow = getBoardElement() || chessboard;
     const flippedNow = detectBoardFlipped(boardNow);
     if (flippedNow !== playerIsBlack) {
       playerIsBlack = flippedNow;
@@ -2144,6 +2251,12 @@ function setMinimized(panel, minimized, save = true) {
 // True when the board is shown from Black's side.
 function detectBoardFlipped(chessboard) {
   if (!chessboard) return false;
+  // Lichess: the orientation class sits on the .cg-wrap around cg-board.
+  const cgWrap = chessboard.closest ? chessboard.closest('.cg-wrap') : null;
+  if (cgWrap) {
+    if (cgWrap.classList.contains('orientation-black')) return true;
+    if (cgWrap.classList.contains('orientation-white')) return false;
+  }
   let flipped = chessboard.classList.contains('flipped');
   const dataColor = chessboard.getAttribute('data-color');
   if (dataColor === 'black') flipped = true;
@@ -2307,7 +2420,7 @@ function updatePromotionPickerUI() {
   const symbol = PROMO_SYMBOLS[bestColor || tile.color || 'w'][bestType];
   label.textContent = `${symbol} Best: ${PROMOTION_NAMES[bestType]}`;
   document.body.appendChild(label);
-  positionPromoLabel(label, tile.el, document.querySelector('wc-chess-board'));
+  positionPromoLabel(label, tile.el, getBoardElement());
 }
 
 // Stop analysis
