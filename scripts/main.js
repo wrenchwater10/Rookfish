@@ -458,6 +458,7 @@ const STYLES = `
     -webkit-appearance: none;
     width: 14px;
     height: 14px;
+    margin-top: -5px;
     background: #000000;
     border: 2px solid #ffffff;
     border-radius: 50%;
@@ -940,6 +941,8 @@ const STYLES = `
     -webkit-appearance: none;
     width: 14px;
     height: 14px;
+    /* Center the 14px dot on the 4px track (14 - 4) / 2 = 5 */
+    margin-top: -5px;
     background: #000000;
     border: 2px solid #ffffff;
     border-radius: 50%;
