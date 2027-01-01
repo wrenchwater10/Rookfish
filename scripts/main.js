@@ -2331,21 +2331,86 @@ function setupPanelDrag(panel) {
   const header = panel.querySelector('.cc-header');
   if (!header) return;
 
+  // How fast the panel catches up to the pointer each 60 fps frame.
+  // Lower values mean a longer, smoother glide.
+  const GLIDE_EASE = 0.2;
+
   let drag = null;
+  let glideFrame = null;
+  let lastTime = null;
+  let savedTransition = '';
+  let curLeft = 0;
+  let curTop = 0;
+  let targetLeft = 0;
+  let targetTop = 0;
+
+  const clamp = (left, top) => {
+    const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+    const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+    return {
+      left: Math.max(0, Math.min(maxLeft, left)),
+      top: Math.max(0, Math.min(maxTop, top))
+    };
+  };
+
+  const saveNow = () => {
+    saveSettings({ panelLeft: Math.round(targetLeft), panelTop: Math.round(targetTop) });
+  };
+
+  const endGlide = () => {
+    panel.style.transition = savedTransition;
+  };
+
+  const tick = (now) => {
+    const step = lastTime === null ? 16.67 : Math.min(now - lastTime, 50);
+    lastTime = now;
+    // Frame-rate independent easing toward the pointer target.
+    const k = 1 - Math.pow(1 - GLIDE_EASE, step / 16.67);
+    curLeft += (targetLeft - curLeft) * k;
+    curTop += (targetTop - curTop) * k;
+    const done = Math.abs(targetLeft - curLeft) < 0.3 && Math.abs(targetTop - curTop) < 0.3;
+    if (done) {
+      curLeft = targetLeft;
+      curTop = targetTop;
+    }
+    panel.style.left = `${curLeft}px`;
+    panel.style.top = `${curTop}px`;
+    if (done) {
+      glideFrame = null;
+      endGlide();
+      if (!drag) saveNow();
+      return;
+    }
+    glideFrame = requestAnimationFrame(tick);
+  };
+
+  const startGlide = () => {
+    if (glideFrame !== null) return;
+    lastTime = null;
+    glideFrame = requestAnimationFrame(tick);
+  };
 
   header.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     if (event.target && event.target.closest && event.target.closest('button')) return;
     event.preventDefault();
     const rect = panel.getBoundingClientRect();
+    if (glideFrame !== null) {
+      cancelAnimationFrame(glideFrame);
+      glideFrame = null;
+    }
+    savedTransition = panel.style.transition;
+    panel.style.transition = 'none';
     drag = {
       startX: event.clientX,
       startY: event.clientY,
       startLeft: rect.left,
-      startTop: rect.top,
-      transition: panel.style.transition
+      startTop: rect.top
     };
-    panel.style.transition = 'none';
+    curLeft = rect.left;
+    curTop = rect.top;
+    targetLeft = rect.left;
+    targetTop = rect.top;
     panel.classList.add('cc-dragging');
     panel.style.left = `${rect.left}px`;
     panel.style.top = `${rect.top}px`;
@@ -2356,22 +2421,26 @@ function setupPanelDrag(panel) {
 
   header.addEventListener('pointermove', (event) => {
     if (!drag) return;
-    const nextLeft = Math.max(0, Math.min(window.innerWidth - panel.offsetWidth, drag.startLeft + event.clientX - drag.startX));
-    const nextTop = Math.max(0, Math.min(window.innerHeight - panel.offsetHeight, drag.startTop + event.clientY - drag.startY));
-    panel.style.left = `${nextLeft}px`;
-    panel.style.top = `${nextTop}px`;
+    const pos = clamp(
+      drag.startLeft + event.clientX - drag.startX,
+      drag.startTop + event.clientY - drag.startY
+    );
+    targetLeft = pos.left;
+    targetTop = pos.top;
+    startGlide();
   });
 
   const stopDrag = (event) => {
     if (!drag) return;
-    panel.style.transition = drag.transition;
-    panel.classList.remove('cc-dragging');
     drag = null;
+    panel.classList.remove('cc-dragging');
     try {
       header.releasePointerCapture?.(event.pointerId);
     } catch {}
-    const rect = panel.getBoundingClientRect();
-    saveSettings({ panelLeft: Math.round(rect.left), panelTop: Math.round(rect.top) });
+    if (glideFrame === null) {
+      endGlide();
+      saveNow();
+    }
   };
 
   header.addEventListener('pointerup', stopDrag);
