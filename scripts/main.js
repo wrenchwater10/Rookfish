@@ -1,5 +1,5 @@
 /**
- * Chess Cheat Pro v2.1 - Premium Chess Analysis Extension
+ * wrench's chess shit - Chess Analysis Extension
  * Features: Auto-detect player color, optimized polling, tournament-grade UI
  */
 
@@ -1625,7 +1625,7 @@ function createPanelHTML() {
     <div class="cc-header">
       <div class="cc-logo">
         <div class="cc-logo-icon">♞</div>
-        <div class="cc-logo-text">Chess<span>Cheat</span> Pro</div>
+        <div class="cc-logo-text">wrench's <span>chess</span> shit</div>
         <span class="cc-mini-move" id="cc-mini-move">—</span>
       </div>
       <div class="cc-header-right">

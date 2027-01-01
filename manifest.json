@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "ChessCheat Pro",
+  "name": "wrench's chess shit",
   "version": "3.0",
   "permissions": ["storage"],
   "content_security_policy": {
@@ -28,7 +28,7 @@
       "id": "chesscheatextension@gmail.com"
     }
   },
-  "description": "Premium chess analysis tool for chess.com - displays optimal moves with Stockfish engine, featuring a beautiful tournament-grade interface",
+  "description": "Analyzes chess.com boards with Stockfish 19 and shows the best move in a floating panel.",
   "content_scripts": [
     {
       "js": ["scripts/main.js"],

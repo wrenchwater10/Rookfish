@@ -1,4 +1,4 @@
-# ChessCheat Pro
+# wrench's chess shit
 
 A Chrome extension that reads the board on Chess.com, runs Stockfish 19 in the page, and shows the best move in a floating panel.
 
