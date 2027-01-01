@@ -1,130 +1,83 @@
 # ChessCheat Pro
 
-ChessCheat Pro is a small browser extension for experimenting with live chess-board reading, Stockfish analysis, and a floating in-page analysis panel on Chess.com.
+A Chrome extension that reads the board on Chess.com, runs Stockfish 19 in the page, and shows the best move in a floating panel.
 
-I built this as a learning project. It is not made to support cheating, fair-play abuse, or use in rated/competitive games.
+The project is a learning exercise in board reading, WASM engines, and browser UI. It is meant for study and testing. Do not use it in rated or competitive games.
 
-## Showcase
+## What it does
 
-https://github.com/user-attachments/assets/3314dd94-f6a8-4a76-9579-f1b8bb2d2845
+- **Live board reading.** The extension reads the pieces, the side to move, castling rights, and en passant straight from the page. No account, no external server.
+- **Stockfish 19, bundled.** The lite single-thread WASM build (about 1.9 MB) is included. Nothing is downloaded at runtime.
+- **Best move at a glance.** The panel shows the move as `from -> to`, the evaluation, and the next five moves of the engine line.
+- **Clear board marks.** A red arrow and red squares show the move on the board. A pulsing mark shows the target square. The arrow is skipped while a promotion picker is open, so you can still click the piece you want.
+- **Promotion help.** When the best move promotes a pawn, the panel shows "Promote to" and the board marks the right piece.
+- **Depth and strength control.** Set the search depth (default 11). Move the Engine Elo slider from 1320 to 3190 for weaker play, or press Reset for full strength.
+- **Compact panel.** The black-and-white panel can be dragged, minimized to a header with the best move, and it remembers its position, depth, Elo setting, and minimized state.
+- **Safe start and stop.** Analysis stops by itself when the game ends. If the engine fails to load, the panel says so.
 
-If the preview does not load, the local MP4 is here: [assets/showcase-video.mp4](assets/showcase-video.mp4)
+## Install
 
-## Features
+### Chrome and Edge
 
-- Floating analysis panel on Chess.com
-- Stockfish 19 engine bundled in the extension (Lite WASM build, about 1.9 MB)
-- Stockfish-powered best-move suggestions
-- Main line display: the next 5 moves of the engine line
-- Correct castling, en passant, and turn tracking from the board
-- Mate scores shown as `M3`, `M2`, and so on
-- Adjustable analysis depth, defaulting to depth 11
-- Engine Elo slider (1320 to 3190) with a Reset button for full strength
-- Red board marks: an animated arrow for the best move, plus start and target square highlights
-- Promotion help: when the best move is a promotion, the panel shows "Promote to" and the board marks the right piece
-- Minimize button: hides the panel body and shows the best move in the header
-- Status badge (Ready or Active) and the analysis-only note in the footer
-- Remembers your depth, Elo setting, panel position and minimized state between page loads
-- Automatic stop when the game ends
-- Error messages when the engine cannot load
-- Automatic board orientation detection for white or black
-- Move display in a simple `from -> to` format
-- Evaluation bar shown from White's point of view
-- Draggable overlay panel, so you can move it out of the way
-- Start/stop button for quickly restarting analysis
-- Clean black and white UI with a compact layout
-
-## Installation
-
-### Chrome or Edge
-
-1. Clone this repository:
+1. Clone the repo:
 
    ```bash
    git clone https://github.com/wrenchwater10/w.git
    ```
 
-2. Open your browser extension page:
-
+2. Open the extensions page:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
-
-3. Enable Developer Mode.
-
-4. Click Load unpacked.
-
-5. Select the project folder you just cloned.
-
-6. Open Chess.com and start a game or board page.
-
-7. Use the floating ChessCheat Pro panel to start analysis.
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and pick the cloned folder.
+5. Open Chess.com and open a board.
 
 ### Firefox
 
 1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and pick `manifest.json`.
+3. Open Chess.com.
 
-2. Click Load Temporary Add-on.
+Firefox removes temporary add-ons when the browser closes. Load it again after a restart.
 
-3. Select the `manifest.json` file from this project.
+## Using the panel
 
-4. Open Chess.com and use the floating panel.
+| Control | What it does |
+| --- | --- |
+| **Start / Stop Analysis** | Starts or stops the engine. The button label and the footer badge show the state. |
+| **Analysis Depth** | Sets how deep the engine searches. Higher is slower and stronger. |
+| **Engine Elo** | Limits the engine strength for practice. `Full` means no limit. `Reset` returns to full strength. |
+| **Header arrow** | Minimizes the panel. The best move stays visible in the header. |
+| **Header drag** | Moves the panel anywhere on the screen. |
 
-Temporary Firefox add-ons are removed when the browser closes, so you may need to load it again next time.
+The Engine Elo scale comes from engine test results, not from human ratings. Values below 1320 are not possible, and 3190 is still below full strength, so use Reset when you want the real best move.
 
-## How to Use
-
-1. Open a Chess.com board.
-
-2. Click Start Analysis.
-
-3. Adjust the depth slider if needed.
-
-4. Move the Engine Elo slider to make the engine play weaker. The range is 1320 to 3190. Click Reset for full strength. The Elo scale comes from engine tests, not human ratings, and values below 1320 are not possible.
-
-5. Read the suggested move in the panel.
-
-6. The board highlights show the suggested start and target squares.
-
-7. Drag the panel by its header if it covers something important.
-
-8. Click the arrow button in the header to minimize the panel. The best move stays visible in the header.
-
-9. Click Stop Analysis when you are done.
-
-## Troubleshooting
-
-If the extension gives an illegal or weird move, stop the analysis and start it again. In most cases this refreshes the board state and the next suggestion is correct.
-
-If the panel does not appear:
-
-- Refresh the Chess.com page.
-- Make sure the extension is enabled.
-- Make sure you loaded the project folder, not only one file.
-
-If the board highlights look flipped:
-
-- Stop analysis.
-- Refresh the page.
-- Start analysis again after the board is fully loaded.
+The footer has a short note: analysis only, not for rated games.
 
 ## Engine
 
-The extension includes Stockfish 19 (Stockfish.js 19.0.2 by Nathan Rugg) in `engine/`. It is the lite, single-threaded WASM build. It does not need special browser headers, and it is still much stronger than any human player. The full Stockfish 19 single-threaded build (`stockfish-19-single.js` and `.wasm`, about 95 MB) also works: replace the two files in `engine/` and change the file names in `setupEngine()` in `scripts/main.js`.
+`engine/` holds Stockfish 19 (Stockfish.js 19.0.2 by Nathan Rugg), lite single-threaded WASM build. It needs no special server headers.
 
-Stockfish.js is licensed under GPLv3. The engine files keep that license. If you share the extension, you must also share its source under the GPL.
+The full single-threaded build (`stockfish-19-single.js` and `.wasm`, about 95 MB) also works. Drop the two files into `engine/` and change the file names in `setupEngine()` in `scripts/main.js`.
 
-## Notes
+Stockfish.js is licensed under GPLv3. The engine files keep that license. If you share a build of this extension, share its source under the same license too.
 
-- This extension reads the board directly from the Chess.com page.
-- It works best when the board is fully loaded and not mid-animation.
-- The evaluation bar is shown from White's point of view.
-- Very high analysis depth can be slow, especially in the browser.
+## Troubleshooting
+
+- **No panel on Chess.com.** Reload the page and check that the extension is enabled and loaded from the folder, not a single file.
+- **Wrong or illegal move.** Press Stop, then Start again. The board is re-read and the next suggestion is correct in most cases.
+- **Marks look flipped.** Stop analysis, reload the page, and start again after the board has finished loading.
+- **No move appears.** Wait for the board animation to end. The extension reads the board about every 200 ms.
+
+## Limitations
+
+- The extension reads the page's pieces and uses that as the position. It does not check the whole game history.
+- Very deep searches are slow in a browser tab.
+- Elo limiting changes move choice. The shown "best move" is the engine's best move at the chosen strength, not the absolute best move.
 
 ## Disclaimer
 
-This project is for learning, experimenting, and understanding how browser extensions, board detection, and chess engines work together.
-
-I do not support cheating, fair-play violations, or using this tool in rated or competitive games. Use it responsibly and respect the rules of the platform you are on.
+This project exists to learn how browser extensions, page reading, and chess engines fit together. It is not built to support cheating or unfair play. Follow the rules of any platform you use.
 
 ## License
 
