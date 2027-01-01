@@ -334,6 +334,7 @@ const STYLES = `
     font-size: 13.5px;
     font-weight: 600;
     letter-spacing: 0.2px;
+    text-transform: none;
     cursor: pointer;
     transition: background var(--cc-med) var(--cc-ease), color var(--cc-med) var(--cc-ease), transform var(--cc-fast) var(--cc-ease), box-shadow var(--cc-med) var(--cc-ease), opacity var(--cc-med) var(--cc-ease);
     display: flex;
@@ -890,6 +891,86 @@ const STYLES = `
   @keyframes cc-arrow-head-in {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  /* ---------- Page style isolation ----------
+     Sites like Lichess add global rules for inputs, buttons and images.
+     These rules with a stronger selector keep the panel the same on both sites. */
+  #cc-panel,
+  #cc-panel *,
+  #cc-panel *::before,
+  #cc-panel *::after {
+    box-sizing: border-box;
+  }
+
+  #cc-panel input[type="range"].cc-slider {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 24px;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    cursor: pointer;
+  }
+
+  #cc-panel input[type="range"].cc-slider::-webkit-slider-runnable-track {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: transparent;
+    border: 0;
+  }
+
+  #cc-panel input[type="range"].cc-slider::-moz-range-track {
+    height: 4px;
+    background: transparent;
+    border: 0;
+  }
+
+  #cc-panel input[type="range"].cc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: #000000;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  #cc-panel input[type="range"].cc-slider::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    background: #000000;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  #cc-panel button,
+  #cc-panel input {
+    min-height: 0;
+    text-shadow: none;
+  }
+
+  #cc-panel button:focus,
+  #cc-panel input:focus {
+    outline: none;
+  }
+
+  #cc-panel img,
+  #cc-panel svg {
+    max-width: none;
   }
 
   /* Responsive */
