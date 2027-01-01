@@ -26,7 +26,7 @@ The project is a learning exercise in board reading, WASM engines, and browser U
 1. Clone the repo:
 
    ```bash
-   git clone https://github.com/wrenchwater10/w.git
+   git clone https://github.com/wrenchwater10/wrenchs-chess-shit.git
    ```
 
 2. Open the extensions page:
