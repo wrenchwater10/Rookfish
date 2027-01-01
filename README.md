@@ -13,15 +13,26 @@ If the preview does not load, the local MP4 is here: [assets/showcase-video.mp4]
 ## Features
 
 - Floating analysis panel on Chess.com
+- Stockfish 19 engine bundled in the extension (Lite WASM build, about 1.9 MB)
 - Stockfish-powered best-move suggestions
+- Main line display: the next 5 moves of the engine line
+- Correct castling, en passant, and turn tracking from the board
+- Mate scores shown as `M3`, `M2`, and so on
 - Adjustable analysis depth, defaulting to depth 11
+- Engine Elo slider (1320 to 3190) with a Reset button for full strength
+- Red board marks: an animated arrow for the best move, plus start and target square highlights
+- Promotion help: when the best move is a promotion, the panel shows "Promote to" and the board marks the right piece
+- Minimize button: hides the panel body and shows the best move in the header
+- Status badge (Ready or Active) and the analysis-only note in the footer
+- Remembers your depth, Elo setting, panel position and minimized state between page loads
+- Automatic stop when the game ends
+- Error messages when the engine cannot load
 - Automatic board orientation detection for white or black
 - Move display in a simple `from -> to` format
-- Board highlights for the suggested move
 - Evaluation bar shown from White's point of view
 - Draggable overlay panel, so you can move it out of the way
 - Start/stop button for quickly restarting analysis
-- Clean dark UI with a compact layout
+- Clean black and white UI with a compact layout
 
 ## Installation
 
@@ -30,7 +41,7 @@ If the preview does not load, the local MP4 is here: [assets/showcase-video.mp4]
 1. Clone this repository:
 
    ```bash
-   git clone https://github.com/Ferdian-99/chesscheat-pro.git
+   git clone https://github.com/wrenchwater10/w.git
    ```
 
 2. Open your browser extension page:
@@ -68,13 +79,17 @@ Temporary Firefox add-ons are removed when the browser closes, so you may need t
 
 3. Adjust the depth slider if needed.
 
-4. Read the suggested move in the panel.
+4. Move the Engine Elo slider to make the engine play weaker. The range is 1320 to 3190. Click Reset for full strength. The Elo scale comes from engine tests, not human ratings, and values below 1320 are not possible.
 
-5. The board highlights show the suggested start and target squares.
+5. Read the suggested move in the panel.
 
-6. Drag the panel by its header if it covers something important.
+6. The board highlights show the suggested start and target squares.
 
-7. Click Stop Analysis when you are done.
+7. Drag the panel by its header if it covers something important.
+
+8. Click the arrow button in the header to minimize the panel. The best move stays visible in the header.
+
+9. Click Stop Analysis when you are done.
 
 ## Troubleshooting
 
@@ -91,6 +106,12 @@ If the board highlights look flipped:
 - Stop analysis.
 - Refresh the page.
 - Start analysis again after the board is fully loaded.
+
+## Engine
+
+The extension includes Stockfish 19 (Stockfish.js 19.0.2 by Nathan Rugg) in `engine/`. It is the lite, single-threaded WASM build. It does not need special browser headers, and it is still much stronger than any human player. The full Stockfish 19 single-threaded build (`stockfish-19-single.js` and `.wasm`, about 95 MB) also works: replace the two files in `engine/` and change the file names in `setupEngine()` in `scripts/main.js`.
+
+Stockfish.js is licensed under GPLv3. The engine files keep that license. If you share the extension, you must also share its source under the GPL.
 
 ## Notes
 

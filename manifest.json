@@ -1,7 +1,23 @@
 {
   "manifest_version": 3,
   "name": "ChessCheat Pro",
-  "version": "2.8",
+  "version": "3.0",
+  "permissions": ["storage"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "engine/stockfish-19-lite-single.js",
+        "engine/stockfish-19-lite-single.wasm"
+      ],
+      "matches": [
+        "https://www.chess.com/*",
+        "https://chess.com/*"
+      ]
+    }
+  ],
   "icons": {
     "16": "icon.png",
     "48": "icon.png",
