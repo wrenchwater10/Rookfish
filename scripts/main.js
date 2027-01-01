@@ -115,25 +115,23 @@ const STYLES = `
   .cc-logo-icon {
     width: 26px;
     height: 26px;
-    background: #ffffff;
-    border-radius: 8px;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: transform var(--cc-med) var(--cc-ease), box-shadow var(--cc-med) var(--cc-ease);
   }
 
   .cc-logo-icon img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
+    filter: invert(1);
+    transition: filter var(--cc-med) var(--cc-ease);
   }
 
-  .cc-panel:hover .cc-logo-icon {
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.28);
+  .cc-panel:hover .cc-logo-icon img {
+    filter: invert(1) drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
   }
 
   .cc-logo-text {
