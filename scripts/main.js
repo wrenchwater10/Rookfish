@@ -117,13 +117,19 @@ const STYLES = `
     height: 26px;
     background: #ffffff;
     border-radius: 8px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
-    color: #000000;
     flex-shrink: 0;
     transition: transform var(--cc-med) var(--cc-ease), box-shadow var(--cc-med) var(--cc-ease);
+  }
+
+  .cc-logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .cc-panel:hover .cc-logo-icon {
@@ -1624,7 +1630,7 @@ function createPanelHTML() {
   return `
     <div class="cc-header">
       <div class="cc-logo">
-        <div class="cc-logo-icon">♞</div>
+        <div class="cc-logo-icon"><img src="${getRuntime() ? getRuntime().getURL('icon.png') : 'icon.png'}" alt="Logo" /></div>
         <div class="cc-logo-text">wrench's <span>chess</span> shit</div>
         <span class="cc-mini-move" id="cc-mini-move">—</span>
       </div>

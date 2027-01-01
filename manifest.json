@@ -9,6 +9,7 @@
   "web_accessible_resources": [
     {
       "resources": [
+        "icon.png",
         "engine/stockfish-19-lite-single.js",
         "engine/stockfish-19-lite-single.wasm"
       ],
