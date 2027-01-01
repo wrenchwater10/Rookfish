@@ -1,5 +1,5 @@
 /**
- * wrench's chess shit - Chess Analysis Extension
+ * Rookfish - Chess Analysis Extension
  * Features: Auto-detect player color, optimized polling, tournament-grade UI
  */
 
@@ -1629,7 +1629,7 @@ function createPanelHTML() {
     <div class="cc-header">
       <div class="cc-logo">
         <div class="cc-logo-icon"><img src="${getRuntime() ? getRuntime().getURL('icon.png') : 'icon.png'}" alt="Logo" /></div>
-        <div class="cc-logo-text">wrench's <span>chess</span> shit</div>
+        <div class="cc-logo-text">Rook<span>fish</span></div>
         <span class="cc-mini-move" id="cc-mini-move">—</span>
       </div>
       <div class="cc-header-right">

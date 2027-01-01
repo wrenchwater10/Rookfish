@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "wrench's chess shit",
+  "name": "Rookfish",
   "version": "3.0",
   "permissions": ["storage"],
   "content_security_policy": {
